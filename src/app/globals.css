@@ -36,7 +36,8 @@ th { font-size: 14px; color: var(--muted); }
 .at_risk { background: #fdf0cf; color: #6d4a00; }
 .on_track { background: #e2f3e6; color: #17592a; }
 .delivered { background: #e9ecf0; color: #3b4552; }
-.warnings { margin: 0; padding-left: 18px; font-size: 14px; color: #6d4a00; }
+.warnings, .warning { font-size: 14px; color: #6d4a00; }
+.warnings { margin: 0; padding-left: 18px; }
 
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; }
 dt { color: var(--muted); }

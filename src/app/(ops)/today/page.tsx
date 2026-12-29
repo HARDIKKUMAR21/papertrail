@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { HealthBadge, StageText, Warnings } from "@/components/OrderBits";
+import { HealthBadge, StageText } from "@/components/OrderBits";
 import { DAILY_PICK_SIZE } from "@/config";
 import { rankOpenOrders, suggestedAction, type RankedOrder } from "@/domain/dailyPick";
 import { healthOf } from "@/domain/deadlines";
 import { SERVICE_LABELS } from "@/domain/types";
-import { warningsFor } from "@/domain/warnings";
+import { duplicateWarning } from "@/domain/warnings";
 import { formatDate, plural } from "@/format";
 import { today } from "@/server/clock";
 import { listOrders } from "@/server/orders";
@@ -36,7 +36,7 @@ export default async function TodayPage() {
             <div className="muted">
               Stage: <StageText order={pick.order} />
             </div>
-            <Warnings warnings={warningsFor(pick.order, orders)} />
+            <div className="warning">{duplicateWarning(pick.order, orders)}</div>
           </li>
         ))}
       </ol>

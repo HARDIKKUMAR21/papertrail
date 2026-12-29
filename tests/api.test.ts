@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { POST as postMove } from "@/app/api/orders/[reference]/moves/route";
 import { POST as postTrack } from "@/app/api/track/route";
-import { TODAY } from "@/config";
 import type { Order } from "@/domain/types";
+import { today } from "@/server/clock";
 import { db } from "@/server/db";
 import { parseOrders } from "@/server/importOrders";
 import sample from "../prisma/orders.json";
@@ -44,7 +44,7 @@ describe("moving an order", () => {
       stage: "ON_HOLD",
       heldFrom: "SUBMITTED",
       holdReason: "Fee unpaid",
-      stageSince: TODAY,
+      stageSince: today(),
     });
 
     await move({ action: "release", expectedStage: "ON_HOLD", changedBy: "Meera" });
@@ -57,17 +57,19 @@ describe("moving an order", () => {
 
   const held = { stage: "ON_HOLD", heldFrom: "RECEIVED", holdReason: "Bad scan" } as const;
   it.each([
-    ["advance an order on hold", held, { action: "advance" }, 422],
-    ["hold an order twice", held, { action: "hold", reason: "Again" }, 422],
-    ["hold a delivered order", { stage: "DELIVERED" }, { action: "hold", reason: "Oops" }, 422],
-    ["release an order that isn't held", {}, { action: "release" }, 422],
-    ["hold without a reason", {}, { action: "hold" }, 400],
-    ["hold with a blank reason", {}, { action: "hold", reason: "   " }, 400],
-    ["make a change without a name", {}, { action: "advance", changedBy: " " }, 400],
-    ["use an unknown action", {}, { action: "deliver" }, 400],
-  ] as const)("refuses to %s, and changes nothing", async (_, order, body, status) => {
+    ["advance an order on hold", held, { action: "advance" }, 422, "off hold"],
+    ["hold an order twice", held, { action: "hold", reason: "Again" }, 422, "already on hold"],
+    ["hold a delivered order", { stage: "DELIVERED" }, { action: "hold", reason: "Oops" }, 422, "delivered"],
+    ["release an order that isn't held", {}, { action: "release" }, 422, "isn't on hold"],
+    ["hold without a reason", {}, { action: "hold" }, 400, "reason"],
+    ["hold with a blank reason", {}, { action: "hold", reason: "   " }, 400, "reason"],
+    ["make a change without a name", {}, { action: "advance", changedBy: " " }, 400, "name"],
+    ["use an unknown action", {}, { action: "deliver" }, 400, "advance, hold or release"],
+  ] as const)("refuses to %s, and changes nothing", async (_, order, body, status, message) => {
     const before = await save(order);
-    expect((await move({ expectedStage: before.stage, ...body })).status).toBe(status);
+    const response = await move({ expectedStage: before.stage, ...body });
+    expect(response.status).toBe(status);
+    expect((await response.json()).error).toContain(message);
     expect(await saved()).toEqual(before);
     expect(await history()).toHaveLength(0);
   });
