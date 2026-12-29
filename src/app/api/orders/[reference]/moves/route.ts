@@ -39,7 +39,11 @@ export async function POST(
   }
 
   const { expectedStage, changedBy, ...move } = parsed.data;
-  const reference = referenceInput.parse((await params).reference);
+  const parsedReference = referenceInput.safeParse((await params).reference);
+  if (!parsedReference.success) {
+    return Response.json({ error: "Invalid order reference." }, { status: 400 });
+  }
+  const reference = parsedReference.data;
   const outcome = await moveOrder({ reference, move, expectedStage, changedBy });
 
   if (!outcome.ok) return Response.json({ error: outcome.error }, { status: STATUS[outcome.code] });

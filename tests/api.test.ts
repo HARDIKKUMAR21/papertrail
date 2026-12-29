@@ -86,6 +86,15 @@ describe("moving an order", () => {
   it("answers 404 for an unknown order", async () => {
     expect((await move({ action: "advance", expectedStage: "RECEIVED" }, "PT-9")).status).toBe(404);
   });
+
+  it("answers 400 for a blank order reference without changing anything", async () => {
+    const before = await save();
+    const response = await move({ action: "advance", expectedStage: "RECEIVED" }, "   ");
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "Invalid order reference." });
+    expect(await saved()).toEqual(before);
+    expect(await history()).toHaveLength(0);
+  });
 });
 
 describe("customer status page", () => {
