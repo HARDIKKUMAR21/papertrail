@@ -8,6 +8,7 @@ Built with Next.js, TypeScript, Prisma and SQLite.
 
 ## Run it
 
+
 You need Node 22.12 or newer. There is nothing else to set up.
 
 ```
