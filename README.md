@@ -96,7 +96,16 @@ I gave the brief to Claude Code. It wrote the code, the tests and the first draf
 
 One thing it got wrong: its test for "an order on hold can't be advanced" still passed after that rule was deleted. A later check refused the move too, but told the user the order was "already delivered". The test only looked at the status code. It now checks the message as well.
 
-> **TODO:** what you checked yourself, and anything you changed.
+I also used ChatGPT to review the implementation and test the final hosted application. The review covered:
+
+- The dashboard's stage filters and late/at-risk classifications against the sample orders.
+- The order controls, including release back to the previous stage and preventing moves on delivered orders.
+- Customer tracking with a correct and an incorrect email, and making sure internal hold reasons are not exposed.
+- The Today's 10 list, including the priority calculation and the suggested next action for each order.
+
+**A fix from the final review:** the order movement API previously used Zod's `parse()` for the order reference. A blank reference could throw a validation exception instead of returning a proper API response. I incorporated an AI-assisted fix using `safeParse()`, which returns HTTP 400 with a clear error message for an invalid reference. A regression test checks that the request is rejected without changing the order data.
+
+The local test suite passed all 30 tests after this fix. TypeScript checks passed as well. The hosted review intentionally did not modify the sample orders.
 
 ## What is unfinished
 
