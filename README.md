@@ -4,6 +4,8 @@ A small app for PaperTrail's operations team to see which orders are late, move 
 
 Built with Next.js, TypeScript, Prisma and SQLite.
 
+**Live demo:** [papertrail-qwmr.onrender.com](https://papertrail-qwmr.onrender.com)
+
 ## Run it
 
 You need Node 22.12 or newer. There is nothing else to set up.
@@ -84,7 +86,9 @@ The deadline is our due date, or the customer's own date if that is sooner. The 
 
 ## The tool that was new to me
 
-> **TODO:** name the tool, how you learned it, and one thing that confused you.
+Prisma was the new tool for me in this assignment. I used it as the ORM between the Next.js application and SQLite, with a schema to define the data models and a generated Prisma Client for database queries.
+
+This project was a practical way to get familiar with Prisma's setup and how the schema, migrations and client fit together. One important distinction is that `prisma generate` generates the client, whereas `prisma migrate deploy` applies existing migrations to the database. The setup scripts use both commands.
 
 ## How I used AI
 
@@ -103,4 +107,4 @@ One thing it got wrong: its test for "an order on hold can't be advanced" still 
 
 **Next, I'd add** a separate hold message for customers. "Your passport scan is unreadable, please send a new one" would save an email each way.
 
-> **TODO:** roughly how long you spent.
+**Time spent:** Approximately 5–6 hours.
