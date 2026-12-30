@@ -116,4 +116,4 @@ The local test suite passed all 30 tests after this fix. TypeScript checks passe
 
 **Next, I'd add** a separate hold message for customers. "Your passport scan is unreadable, please send a new one" would save an email each way.
 
-**Time spent:** Approximately 5–6 hours.
+**Time spent:** Approximately 6–7 hours.
